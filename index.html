@@ -323,9 +323,13 @@
 }
 
 @media (max-width: 768px) {
-  .modal,
-  [id*="modal"],
-  [class*="modal"] {
+  .hidden,
+  [hidden] {
+    display: none !important;
+  }
+
+  .modal:not(.hidden):not([hidden]),
+  [id*="modal"]:not(.hidden):not([hidden]) {
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
@@ -341,10 +345,8 @@
     z-index: 9999 !important;
   }
 
-  .modal-content,
-  .modal-dialog,
-  [id*="modal"] > div,
-  [class*="modal"] > div {
+  .modal:not(.hidden):not([hidden]) > div,
+  [id*="modal"]:not(.hidden):not([hidden]) > div {
     width: 100% !important;
     max-width: 100% !important;
     max-height: 88dvh !important;
@@ -360,6 +362,7 @@
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
+}
 }
   </style>
 </head>
