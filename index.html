@@ -487,8 +487,9 @@
         debut += tailleLot;
       }
 tousLesLivres = tous;
-      remplirFiltreCotes();
-      filtrerLivres();
+    remplirFiltreCotes();
+    remplirFiltreAuteurs();
+    filtrerLivres();
     }
       
     function remplirFiltreCotes() {
@@ -497,18 +498,31 @@ tousLesLivres = tous;
       select.innerHTML = `<option value="">Toutes les cotes / genres</option>` +
         cotes.map(c => `<option value="${echapperHtml(c)}">${echapperHtml(c)}</option>`).join("");
     }
-
+function remplirFiltreAuteurs() {
+  const select = document.getElementById("filtreAuteur");
+  if (!select) return;
+  const auteurs = [...new Set(
+    tousLesLivres
+      .map(l => (l.auteur || "").trim())
+      .filter(a => a && a.toLowerCase() !== "auteur non renseigné")
+  )].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  select.innerHTML = `<option value="">Tous les auteurs</option>` +
+    auteurs.map(a => `<option value="${echapperHtml(a)}">${echapperHtml(a)}</option>`).join("");
+}
     function filtrerLivres() {
       const q = document.getElementById("champRecherche").value.trim().toLowerCase();
-      const cote = document.getElementById("filtreCote").value;
+  const cote = document.getElementById("filtreCote").value;
+  const auteur = document.getElementById("filtreAuteur")?.value || "";
 
-      const filtres = tousLesLivres.filter(l => {
-        const matchCote = !cote || (l.cote === cote || l.genre_public === cote);
-        if (!matchCote) return false;
-        if (!q) return true;
-        return [l.titre, l.auteur, l.cote, l.genre_public, l.editeur, l.isbn]
-          .some(v => v && String(v).toLowerCase().includes(q));
-      });
+  const filtres = tousLesLivres.filter(l => {
+    const matchCote = !cote || (l.cote === cote || l.genre_public === cote);
+    if (!matchCote) return false;
+    const matchAuteur = !auteur || String(l.auteur || "").trim() === auteur;
+    if (!matchAuteur) return false;
+    if (!q) return true;
+    return [l.titre, l.auteur, l.cote, l.genre_public, l.editeur, l.isbn]
+      .some(v => v && String(v).toLowerCase().includes(q));
+  });
 
       document.getElementById("statsCatalogue").textContent =
         `${filtres.length} livre${filtres.length > 1 ? "s" : ""} affiché${filtres.length > 1 ? "s" : ""} sur ${tousLesLivres.length}`;
