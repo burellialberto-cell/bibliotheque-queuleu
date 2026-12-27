@@ -619,10 +619,42 @@ function remplirFiltreAuteurs() {
       document.getElementById("modaleLivre").classList.remove("hidden");
     }
 
-    function fermerModale() {
-      document.getElementById("modaleLivre").classList.add("hidden");
-    }
+    let fermetureParHistorique = false;
 
+function fermerModale() {
+  const modale = document.getElementById("modaleLivre");
+  if (modale) {
+    modale.classList.add("hidden");
+    delete modale.dataset.historyPushed;
+  }
+  if (!fermetureParHistorique && window.history.state && window.history.state.modaleLivre) {
+    window.history.back();
+  }
+  fermetureParHistorique = false;
+}
+(function () {
+  const modale = document.getElementById("modaleLivre");
+  if (!modale) return;
+
+  const observer = new MutationObserver(() => {
+    const ouverte = !modale.classList.contains("hidden");
+    if (ouverte && !modale.dataset.historyPushed) {
+      modale.dataset.historyPushed = "true";
+      history.pushState({ modaleLivre: true }, "");
+    } else if (!ouverte) {
+      delete modale.dataset.historyPushed;
+    }
+  });
+
+  observer.observe(modale, { attributes: true, attributeFilter: ["class"] });
+
+  window.addEventListener("popstate", () => {
+    if (!modale.classList.contains("hidden")) {
+      fermetureParHistorique = true;
+      fermerModale();
+    }
+  });
+})();
     // =================================================================
     // 4. AUTHENTIFICATION & PROFIL
     // =================================================================
