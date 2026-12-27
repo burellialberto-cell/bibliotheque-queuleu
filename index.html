@@ -342,7 +342,7 @@
     <!-- VUE CATALOGUE -->
     <section id="vueCatalogue">
       <div class="search-bar">
-        <input id="champRecherche" type="search" name="catalogue-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher par titre, auteur, cote ou mot-clé..." oninput="filtrerLivres()" />
+        &lt;input id="champRecherche" type="search" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-password" placeholder="Rechercher par titre, auteur, cote ou mot-clé..." oninput="filtrerLivres()" /&gt;
         <select id="filtreCote" onchange="filtrerLivres()">
           <option value="">Toutes les cotes / genres</option>
         </select>
