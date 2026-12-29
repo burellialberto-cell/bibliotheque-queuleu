@@ -546,6 +546,7 @@ tousLesLivres = tous;
         cotes.map(c => `<option value="${echapperHtml(c)}">${echapperHtml(c)}</option>`).join("");
     }
 
+
 function remplirFiltreAuteurs() {
   const select = document.getElementById("filtreAuteur");
   if (!select) return;
@@ -556,42 +557,45 @@ function remplirFiltreAuteurs() {
       .filter(a => a && a.toLowerCase() !== "auteur non renseigné")
   )];
 
-  // Le nom de famille est le dernier mot du nom complet.
-  const nomFamille = auteur => auteur.trim().split(/\s+/).pop();
+  const nomFamille = auteur => {
+    const mots = auteur.trim().split(/\s+/);
+    return mots.length > 1 ? mots[mots.length - 1] : "";
+  };
 
   const comparer = (a, b) =>
     a.localeCompare(b, "fr", { sensitivity: "base" });
 
-  // Classement par nom de famille.
   auteurs.sort((a, b) =>
     comparer(nomFamille(a), nomFamille(b)) || comparer(a, b)
   );
 
-  // Regroupement par première lettre du nom de famille.
   const groupes = new Map();
 
   auteurs.forEach(auteur => {
-    const lettre = nomFamille(auteur)
-      .charAt(0)
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toUpperCase();
+    const nom = nomFamille(auteur);
+    const lettre = nom
+      ? nom.charAt(0).normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "").toUpperCase()
+      : "Sans lettre";
 
     if (!groupes.has(lettre)) groupes.set(lettre, []);
     groupes.get(lettre).push(auteur);
   });
 
-  // Affichage des lettres en titres de groupes.
+  const lettres = [...groupes.keys()]
+    .filter(l => l !== "Sans lettre")
+    .sort(comparer);
+
+  if (groupes.has("Sans lettre")) lettres.push("Sans lettre");
+
   select.innerHTML = '<option value="">Tous les auteurs</option>' +
-    [...groupes.entries()]
-      .sort((a, b) => comparer(a[0], b[0]))
-      .map(([lettre, liste]) =>
-        `<optgroup label="${echapperHtml(lettre)}">` +
-        liste.map(auteur =>
-          `<option value="${echapperHtml(auteur)}">${echapperHtml(auteur)}</option>`
-        ).join("") +
-        '</optgroup>'
-      ).join("");
+    lettres.map(lettre =>
+      `<optgroup label="━━ ${echapperHtml(lettre)} ━━">` +
+      groupes.get(lettre).map(auteur =>
+        `<option value="${echapperHtml(auteur)}">${echapperHtml(auteur)}</option>`
+      ).join("") +
+      '</optgroup>'
+    ).join("");
 }
 
     function filtrerLivres() {
