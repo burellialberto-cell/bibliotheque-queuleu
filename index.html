@@ -553,8 +553,8 @@ function remplirFiltreAuteurs() {
       .map(l => (l.auteur || "").trim())
       .filter(a => a && a.toLowerCase() !== "auteur non renseigné")
   )].sort((a, b) => {
-    const nomA = a.trim().split(/\\s+/).pop();
-    const nomB = b.trim().split(/\\s+/).pop();
+    const nomA = a.trim().split(/\s+/).pop();
+    const nomB = b.trim().split(/\s+/).pop();
     return nomA.localeCompare(nomB, "fr", { sensitivity: "base" }) ||
            a.localeCompare(b, "fr", { sensitivity: "base" });
   });
