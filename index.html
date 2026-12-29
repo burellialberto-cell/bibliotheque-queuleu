@@ -552,7 +552,12 @@ function remplirFiltreAuteurs() {
     tousLesLivres
       .map(l => (l.auteur || "").trim())
       .filter(a => a && a.toLowerCase() !== "auteur non renseigné")
-  )].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  )].sort((a, b) => {
+    const nomA = a.trim().split(/\\s+/).pop();
+    const nomB = b.trim().split(/\\s+/).pop();
+    return nomA.localeCompare(nomB, "fr", { sensitivity: "base" }) ||
+           a.localeCompare(b, "fr", { sensitivity: "base" });
+  });
   select.innerHTML = `<option value="">Tous les auteurs</option>` +
     auteurs.map(a => `<option value="${echapperHtml(a)}">${echapperHtml(a)}</option>`).join("");
 }
