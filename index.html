@@ -547,6 +547,7 @@ tousLesLivres = tous;
     }
 
 
+
 function remplirFiltreAuteurs() {
   const select = document.getElementById("filtreAuteur");
   if (!select) return;
@@ -557,8 +558,13 @@ function remplirFiltreAuteurs() {
       .filter(a => a && a.toLowerCase() !== "auteur non renseigné")
   )];
 
+  // Retire les indications entre parenthèses pour le classement.
+  const nettoyer = auteur =>
+    auteur.replace(/\([^)]*\)/g, "").trim();
+
+  // Détermine le nom de famille.
   const nomFamille = auteur => {
-    const mots = auteur.trim().split(/\s+/);
+    const mots = nettoyer(auteur).split(/\s+/).filter(Boolean);
     return mots.length > 1 ? mots[mots.length - 1] : "";
   };
 
@@ -590,7 +596,7 @@ function remplirFiltreAuteurs() {
 
   select.innerHTML = '<option value="">Tous les auteurs</option>' +
     lettres.map(lettre =>
-      `<optgroup label="━━ ${echapperHtml(lettre)} ━━">` +
+      `<optgroup label="---- ${echapperHtml(lettre)} ----">` +
       groupes.get(lettre).map(auteur =>
         `<option value="${echapperHtml(auteur)}">${echapperHtml(auteur)}</option>`
       ).join("") +
