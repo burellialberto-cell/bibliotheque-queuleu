@@ -681,7 +681,40 @@ function remplirFiltreAuteurs() {
 
       document.getElementById("modaleLivre").classList.remove("hidden");
     }
+async function chargerAvisLivre(livreId) {
+  const { data: avis, error } = await sb
+    .from("avis_livres")
+    .select("prenom_affiche, note, commentaire, cree_le")
+    .eq("livre_id", livreId)
+    .order("cree_le", { ascending: false });
 
+  const liste = document.getElementById("listeAvis");
+
+  if (error) {
+    liste.textContent = "Impossible de charger les avis.";
+    console.error(error);
+    return;
+  }
+
+  if (!avis || avis.length === 0) {
+    liste.textContent = "Aucun avis pour ce livre pour le moment.";
+    return;
+  }
+
+  const moyenne = avis.reduce((total, a) => total + a.note, 0) / avis.length;
+
+  liste.innerHTML = `
+    <p><strong>${moyenne.toFixed(1)} / 5</strong> — ${avis.length} avis</p>
+    ${avis.map(a => `
+      <div style="border-top:1px solid var(--border); padding:0.75rem 0;">
+        <strong>${echapperHtml(a.prenom_affiche)}</strong>
+        <span style="color:#d69e00;">${"★".repeat(a.note)}${"☆".repeat(5 - a.note)}</span>
+        <p>${echapperHtml(a.commentaire || "")}</p>
+        <small>${new Date(a.cree_le).toLocaleDateString("fr-FR")}</small>
+      </div>
+    `).join("")}
+  `;
+}
     let fermetureParHistorique = false;
 
 function fermerModale() {
