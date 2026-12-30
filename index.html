@@ -680,6 +680,7 @@ function remplirFiltreAuteurs() {
       `;
 
       document.getElementById("modaleLivre").classList.remove("hidden");
+      chargerAvisLivre(l.id);
     }
 async function chargerAvisLivre(livreId) {
   const { data: avis, error } = await sb
