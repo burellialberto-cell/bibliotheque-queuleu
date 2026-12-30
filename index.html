@@ -761,6 +761,56 @@ async function chargerAvisLivre(livreId) {
     formulaire.textContent =
       "La publication d'avis est réservée aux lecteurs ayant un compte validé.";
   }
+    async function enregistrerAvis(livreId) {
+  const note = Number(document.getElementById("avisNote").value);
+  const commentaire = document.getElementById("avisCommentaire").value.trim();
+
+  if (!utilisateurActuel || !profilActuel ||
+      !profilActuel.compte_valide ||
+      profilActuel.statut_compte !== "Accepté") {
+    alert("Ton compte ne permet pas encore de publier un avis.");
+    return;
+  }
+
+  const { data: avisExistant, error: erreurLecture } = await sb
+    .from("avis_livres")
+    .select("id")
+    .eq("livre_id", livreId)
+    .eq("lecteur_id", utilisateurActuel.id)
+    .maybeSingle();
+
+  if (erreurLecture) {
+    alert("Impossible de vérifier ton avis : " + erreurLecture.message);
+    return;
+  }
+
+  let resultat;
+
+  if (avisExistant) {
+    resultat = await sb
+      .from("avis_livres")
+      .update({ note, commentaire })
+      .eq("livre_id", livreId)
+      .eq("lecteur_id", utilisateurActuel.id);
+  } else {
+    resultat = await sb
+      .from("avis_livres")
+      .insert({
+        livre_id: livreId,
+        lecteur_id: utilisateurActuel.id,
+        note,
+        commentaire
+      });
+  }
+
+  if (resultat.error) {
+    alert("Impossible d'enregistrer ton avis : " + resultat.error.message);
+    return;
+  }
+
+  alert("Ton avis a bien été enregistré !");
+  await chargerAvisLivre(livreId);
+}
     let fermetureParHistorique = false;
 
 function fermerModale() {
