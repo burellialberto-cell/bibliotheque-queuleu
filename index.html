@@ -406,25 +406,31 @@
       <div class="panel">
         <h2 id="authTitre">Connexion</h2>
         <div class="form-group">
-  <label for="authPrenom">Prénom</label>
-  <input id="authPrenom" type="text" placeholder="Ton prénom" />
-</div>
-<div class="form-group">
-  <label for="authNom">Nom</label>
-  <input id="authNom" type="text" placeholder="Ton nom" />
+  <div id="champsInscription" class="hidden">
+  <div class="form-group">
+    <label for="authPrenom">Prénom</label>
+    <input id="authPrenom" type="text" placeholder="Ton prénom" />
+  </div>
+  <div class="form-group">
+    <label for="authNom">Nom</label>
+    <input id="authNom" type="text" placeholder="Ton nom" />
+  </div>
 </div>
 
 <div class="form-group">
   <label for="authEmail">Adresse e-mail</label>
   <input id="authEmail" type="email" placeholder="exemple@domaine.fr" />
 </div>
+
 <div class="form-group">
   <label for="authPassword">Mot de passe</label>
   <input id="authPassword" type="password" placeholder="••••••••" />
 </div>
+
 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
   <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
-  <button class="btn-outline" onclick="sInscrire()">Créer mon compte</button>
+  <button class="btn-outline" onclick="afficherInscription()">Créer mon compte</button>
+</div>
 </div>
 <p style="font-size:0.82rem; color:var(--muted); margin-top:1rem;">
   Après la création d'un compte, un e-mail de confirmation est envoyé. L'accès complet est ensuite validé manuellement par l'équipe de la bibliothèque.
@@ -839,20 +845,30 @@ function fermerModale() {
     // 4. AUTHENTIFICATION & PROFIL
     // =================================================================
     async function seConnecter() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
-      if (error) {
-        afficherMessage("Connexion impossible : " + error.message, "error");
-        return;
-      }
+  if (error) {
+    afficherMessage("Connexion impossible : " + error.message, "error");
+    return;
+  }
 
-      afficherMessage("Connexion réussie.", "success");
-      await chargerProfilUtilisateur(data.user);
-      afficherVue("catalogue");
-    }
+  afficherMessage("Connexion réussie.", "success");
+  await chargerProfilUtilisateur(data.user);
+  afficherVue("catalogue");
+}
 
+function afficherInscription() {
+  const champs = document.getElementById("champsInscription");
+
+  if (champs.classList.contains("hidden")) {
+    champs.classList.remove("hidden");
+    afficherMessage("Complète les informations pour créer ton compte.", "info");
+  } else {
+    sInscrire();
+  }
+}
    async function sInscrire() {
   const prenom = document.getElementById("authPrenom").value.trim();
   const nom = document.getElementById("authNom").value.trim();
