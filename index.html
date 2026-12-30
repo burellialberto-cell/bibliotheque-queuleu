@@ -669,7 +669,16 @@ function remplirFiltreAuteurs() {
           <p class="meta"><strong>ISBN :</strong> ${echapperHtml(l.isbn || "Non renseigné")}</p>
           ${l.resume ? `<p class="meta" style="margin-top:0.75rem;"><strong>Résumé :</strong><br/>${echapperHtml(l.resume)}</p>` : ""}
         </div>
+            `;
+
+      document.getElementById("modaleContenu").innerHTML += `
+        <div id="zoneAvis" style="width:100%; margin-top:1.5rem; border-top:1px solid var(--border); padding-top:1rem;">
+          <h3>Avis des lecteurs</h3>
+          <div id="listeAvis">Chargement des avis...</div>
+          <div id="formulaireAvis"></div>
+        </div>
       `;
+
       document.getElementById("modaleLivre").classList.remove("hidden");
     }
 
