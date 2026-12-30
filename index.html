@@ -715,20 +715,7 @@ async function chargerAvisLivre(livreId) {
     `;
   }
 
-  const moyenne = avis.reduce((total, a) => total + a.note, 0) / avis.length;
-
-  liste.innerHTML = `
-    <p><strong>${moyenne.toFixed(1)} / 5</strong> — ${avis.length} avis</p>
-    ${avis.map(a => `
-      <div style="border-top:1px solid var(--border); padding:0.75rem 0;">
-        <strong>${echapperHtml(a.prenom_affiche)}</strong>
-        <span style="color:#d69e00;">${"★".repeat(a.note)}${"☆".repeat(5 - a.note)}</span>
-        <p>${echapperHtml(a.commentaire || "")}</p>
-        <small>${new Date(a.cree_le).toLocaleDateString("fr-FR")}</small>
-      </div>
-    `).join("")}
-  `;
-}
+  
       const formulaire = document.getElementById("formulaireAvis");
 
   if (utilisateurActuel && profilActuel &&
