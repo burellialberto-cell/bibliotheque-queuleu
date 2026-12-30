@@ -384,6 +384,19 @@
   }
 }
 
+/* Limiter la taille des couvertures en mode paysage */
+@media (orientation: landscape) {
+  .cover {
+    height: 115px;
+    max-height: 115px;
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}    
   </style>
 </head>
 <body>
