@@ -751,10 +751,12 @@ function filtrerLivres() {
 
     return `
       <article class="book-card" onclick="ouvrirFiche(${tousLesLivres.indexOf(l)})">
-        <div class="cover">
-          ${l.couverture_url
-            ? `<img src="${echapperHtml(l.couverture_url)}" alt="Couverture" onerror="this.remove();this.parentElement.textContent='${echapperHtml(l.titre).replace(/'/g, "\\'")}'" />`
-            : echapperHtml(l.titre)}
+                <div class="cover">
+          <img
+            src="${l.couverture_url ? echapperHtml(l.couverture_url) : 'couverture-indisponible.png'}"
+            alt="Couverture de ${echapperHtml(l.titre)}"
+            onerror="this.onerror=null; this.src='couverture-indisponible.png';"
+          />
         </div>
         <div class="book-info">
           <div class="book-title">${echapperHtml(l.titre)}</div>
