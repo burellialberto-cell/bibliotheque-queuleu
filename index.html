@@ -697,9 +697,22 @@ async function chargerAvisLivre(livreId) {
     return;
   }
 
-  if (!avis || avis.length === 0) {
+    if (!avis || avis.length === 0) {
     liste.textContent = "Aucun avis pour ce livre pour le moment.";
-    return;
+  } else {
+    const moyenne = avis.reduce((total, a) => total + a.note, 0) / avis.length;
+
+    liste.innerHTML = `
+      <p><strong>${moyenne.toFixed(1)} / 5</strong> — ${avis.length} avis</p>
+      ${avis.map(a => `
+        <div style="border-top:1px solid var(--border); padding:0.75rem 0;">
+          <strong>${echapperHtml(a.prenom_affiche)}</strong>
+          <span style="color:#d69e00;">${"★".repeat(a.note)}${"☆".repeat(5 - a.note)}</span>
+          <p>${echapperHtml(a.commentaire || "")}</p>
+          <small>${new Date(a.cree_le).toLocaleDateString("fr-FR")}</small>
+        </div>
+      `).join("")}
+    `;
   }
 
   const moyenne = avis.reduce((total, a) => total + a.note, 0) / avis.length;
@@ -716,6 +729,38 @@ async function chargerAvisLivre(livreId) {
     `).join("")}
   `;
 }
+      const formulaire = document.getElementById("formulaireAvis");
+
+  if (utilisateurActuel && profilActuel &&
+      profilActuel.compte_valide &&
+      profilActuel.statut_compte === "Accepté") {
+
+    formulaire.innerHTML = `
+      <div style="margin-top:1rem;">
+        <h4>Donner mon avis</h4>
+
+        <label for="avisNote">Ma note :</label>
+        <select id="avisNote">
+          <option value="5">5 étoiles</option>
+          <option value="4">4 étoiles</option>
+          <option value="3">3 étoiles</option>
+          <option value="2">2 étoiles</option>
+          <option value="1">1 étoile</option>
+        </select>
+
+        <label for="avisCommentaire">Mon commentaire :</label>
+        <textarea id="avisCommentaire" rows="3"
+          placeholder="Partage ton avis sur ce livre..."></textarea>
+
+        <button onclick="enregistrerAvis(${livreId})">
+          Publier mon avis
+        </button>
+      </div>
+    `;
+  } else {
+    formulaire.textContent =
+      "La publication d'avis est réservée aux lecteurs ayant un compte validé.";
+  }
     let fermetureParHistorique = false;
 
 function fermerModale() {
