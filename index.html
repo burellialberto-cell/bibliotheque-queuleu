@@ -690,6 +690,7 @@ async function chargerAvisLivre(livreId) {
     .order("cree_le", { ascending: false });
 
   const liste = document.getElementById("listeAvis");
+  const formulaire = document.getElementById("formulaireAvis");
 
   if (error) {
     liste.textContent = "Impossible de charger les avis.";
@@ -697,10 +698,10 @@ async function chargerAvisLivre(livreId) {
     return;
   }
 
-    if (!avis || avis.length === 0) {
+  if (!avis || avis.length === 0) {
     liste.textContent = "Aucun avis pour ce livre pour le moment.";
   } else {
-    const moyenne = avis.reduce((total, a) => total + a.note, 0) / avis.length;
+    const moyenne = avis.reduce((total, a) => total + Number(a.note), 0) / avis.length;
 
     liste.innerHTML = `
       <p><strong>${moyenne.toFixed(1)} / 5</strong> — ${avis.length} avis</p>
@@ -714,9 +715,6 @@ async function chargerAvisLivre(livreId) {
       `).join("")}
     `;
   }
-
-  
-      const formulaire = document.getElementById("formulaireAvis");
 
   if (utilisateurActuel && profilActuel &&
       profilActuel.compte_valide &&
@@ -748,7 +746,9 @@ async function chargerAvisLivre(livreId) {
     formulaire.textContent =
       "La publication d'avis est réservée aux lecteurs ayant un compte validé.";
   }
-    async function enregistrerAvis(livreId) {
+}
+
+async function enregistrerAvis(livreId) {
   const note = Number(document.getElementById("avisNote").value);
   const commentaire = document.getElementById("avisCommentaire").value.trim();
 
@@ -798,6 +798,7 @@ async function chargerAvisLivre(livreId) {
   alert("Ton avis a bien été enregistré !");
   await chargerAvisLivre(livreId);
 }
+    
     let fermetureParHistorique = false;
 
 function fermerModale() {
