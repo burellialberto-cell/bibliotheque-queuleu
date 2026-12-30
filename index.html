@@ -104,29 +104,58 @@
     .banner-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     /* Barre de recherche */
-    .search-bar {
-      background: var(--card);
-      padding: 1rem;
-      border-radius: 10px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-      align-items: center;
-    }
-    .search-bar input, .search-bar select {
-      padding: 0.65rem 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.95rem;
-      flex: 1 1 220px;
-    }
-    .stats {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 1rem;
-    }
+    
+.search-bar {
+  background: var(--card);
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  align-items: center;
+}
+
+.search-bar input, .search-bar select {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  flex: 1 1 220px;
+}
+
+.bouton-compact {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+  .search-bar {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .search-bar input, .search-bar select {
+    flex: 1 1 100%;
+    font-size: 0.88rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .bouton-compact {
+    font-size: 0.78rem;
+    padding: 0.4rem 0.6rem;
+  }
+}
+
+.stats {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
 
     /* Grille de livres */
     .grid {
@@ -386,20 +415,29 @@
   <main>
     <div id="messageZone"></div>
 
-    <!-- VUE CATALOGUE -->
-    <section id="vueCatalogue">
-      <div class="search-bar">
-        <input id="champRecherche" type="search" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-password" placeholder="Rechercher par titre, auteur, cote ou mot-clé..." oninput="filtrerLivres()" />
-        <select id="filtreCote" onchange="filtrerLivres()">
-          <option value="">Toutes les cotes / genres</option>
-        </select>
-        <select id="filtreAuteur" onchange="filtrerLivres()">
-        <option value="">Tous les auteurs</option>
-      </select>
-      </div>
-      <div id="statsCatalogue" class="stats">Chargement du catalogue…</div>
-      <div id="grilleLivres" class="grid"></div>
-    </section>
+    
+<!-- VUE CATALOGUE -->
+<section id="vueCatalogue">
+  <div class="search-bar">
+    <input id="champRecherche" type="search" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-password" placeholder="Rechercher par titre, auteur, cote ou mot-clé..." oninput="filtrerLivres()" />
+
+    <select id="filtreCote" onchange="filtrerLivres()">
+      <option value="">Toutes les cotes / genres</option>
+    </select>
+
+    <select id="filtreAuteur" onchange="filtrerLivres()">
+      <option value="">Tous les auteurs</option>
+    </select>
+
+    <button id="btnMieuxNotes" class="btn-outline bouton-compact"
+      onclick="basculerClassement()">
+      ⭐ Mieux notés
+    </button>
+  </div>
+
+  <div id="statsCatalogue" class="stats">Chargement du catalogue…</div>
+  <div id="grilleLivres" class="grid"></div>
+</section>
 
     <!-- VUE CONNEXION / INSCRIPTION -->
     <section id="vueAuth" class="hidden">
@@ -480,6 +518,8 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     let tousLesLivres = [];
+    let avisParLivre = {};
+let classementActif = false;
     let utilisateurActuel = null;
     let profilActuel = null;
 
@@ -546,11 +586,43 @@
         debut += tailleLot;
       }
 tousLesLivres = tous;
-    remplirFiltreCotes();
-    remplirFiltreAuteurs();
-    filtrerLivres();
+remplirFiltreCotes();
+remplirFiltreAuteurs();
+await chargerNotesLivres();
+filtrerLivres();
     }
-      
+     
+async function chargerNotesLivres() {
+  const { data, error } = await sb
+    .from("avis_livres")
+    .select("livre_id, note");
+
+  if (error) {
+    console.error("Erreur chargement des notes :", error);
+    avisParLivre = {};
+    return;
+  }
+
+  avisParLivre = {};
+
+  (data || []).forEach(avis => {
+    if (!avisParLivre[avis.livre_id]) {
+      avisParLivre[avis.livre_id] = {
+        total: 0,
+        nombre: 0,
+        moyenne: 0
+      };
+    }
+
+    avisParLivre[avis.livre_id].total += Number(avis.note);
+    avisParLivre[avis.livre_id].nombre++;
+  });
+
+  Object.values(avisParLivre).forEach(item => {
+    item.moyenne = item.total / item.nombre;
+  });
+}
+ 
     function remplirFiltreCotes() {
       const select = document.getElementById("filtreCote");
       const cotes = [...new Set(tousLesLivres.map(l => (l.cote || l.genre_public || "").trim()).filter(Boolean))].sort();
@@ -616,45 +688,88 @@ function remplirFiltreAuteurs() {
     ).join("");
 }
 
-    function filtrerLivres() {
-      const q = document.getElementById("champRecherche").value.trim().toLowerCase();
+    
+function basculerClassement() {
+  classementActif = !classementActif;
+
+  const bouton = document.getElementById("btnMieuxNotes");
+  bouton.textContent = classementActif
+    ? "⭐ Classement actif"
+    : "⭐ Mieux notés";
+
+  filtrerLivres();
+}
+
+function filtrerLivres() {
+  const q = document.getElementById("champRecherche").value.trim().toLowerCase();
   const cote = document.getElementById("filtreCote").value;
   const auteur = document.getElementById("filtreAuteur")?.value || "";
 
   const filtres = tousLesLivres.filter(l => {
     const matchCote = !cote || (l.cote === cote || l.genre_public === cote);
     if (!matchCote) return false;
+
     const matchAuteur = !auteur || String(l.auteur || "").trim() === auteur;
     if (!matchAuteur) return false;
+
     if (!q) return true;
+
     return [l.titre, l.auteur, l.cote, l.genre_public, l.editeur, l.isbn]
       .some(v => v && String(v).toLowerCase().includes(q));
   });
 
-      document.getElementById("statsCatalogue").textContent =
-        `${filtres.length} livre${filtres.length > 1 ? "s" : ""} affiché${filtres.length > 1 ? "s" : ""} sur ${tousLesLivres.length}`;
+  if (classementActif) {
+    filtres.sort((a, b) => {
+      const avisA = avisParLivre[a.id];
+      const avisB = avisParLivre[b.id];
 
-      const grille = document.getElementById("grilleLivres");
-      if (filtres.length === 0) {
-        grille.innerHTML = `<p style="color:var(--muted);">Aucun livre ne correspond à votre recherche.</p>`;
-        return;
-      }
+      const moyenneA = avisA ? avisA.moyenne : 0;
+      const moyenneB = avisB ? avisB.moyenne : 0;
 
-      grille.innerHTML = filtres.slice(0, 200).map((l, idx) => `
-        <article class="book-card" onclick="ouvrirFiche(${tousLesLivres.indexOf(l)})">
-          <div class="cover">
-            ${l.couverture_url
-              ? `<img src="${echapperHtml(l.couverture_url)}" alt="Couverture" onerror="this.remove();this.parentElement.textContent='${echapperHtml(l.titre).replace(/'/g, "\\'")}'" />`
-              : echapperHtml(l.titre)}
+      if (moyenneA !== moyenneB) return moyenneB - moyenneA;
+
+      const nombreA = avisA ? avisA.nombre : 0;
+      const nombreB = avisB ? avisB.nombre : 0;
+
+      return nombreB - nombreA;
+    });
+  }
+
+  document.getElementById("statsCatalogue").textContent =
+    `${filtres.length} livre${filtres.length > 1 ? "s" : ""} affiché${filtres.length > 1 ? "s" : ""} sur ${tousLesLivres.length}`;
+
+  const grille = document.getElementById("grilleLivres");
+
+  if (filtres.length === 0) {
+    grille.innerHTML = `<p style="color:var(--muted);">Aucun livre ne correspond à votre recherche.</p>`;
+    return;
+  }
+
+  grille.innerHTML = filtres.slice(0, 200).map(l => {
+    const avis = avisParLivre[l.id];
+    const noteTexte = avis
+      ? `⭐ ${avis.moyenne.toFixed(1)} / 5 (${avis.nombre} avis)`
+      : "Pas encore d'avis";
+
+    return `
+      <article class="book-card" onclick="ouvrirFiche(${tousLesLivres.indexOf(l)})">
+        <div class="cover">
+          ${l.couverture_url
+            ? `<img src="${echapperHtml(l.couverture_url)}" alt="Couverture" onerror="this.remove();this.parentElement.textContent='${echapperHtml(l.titre).replace(/'/g, "\\'")}'" />`
+            : echapperHtml(l.titre)}
+        </div>
+        <div class="book-info">
+          <div class="book-title">${echapperHtml(l.titre)}</div>
+          <div class="book-author">${echapperHtml(l.auteur || "Auteur non renseigné")}</div>
+          <div class="badge"><span>${echapperHtml(l.cote || l.genre_public || "Livre")}</span></div>
+          <div style="font-size:0.82rem; margin-top:0.4rem; color:var(--muted);">
+            ${noteTexte}
           </div>
-          <div class="book-info">
-            <div class="book-title">${echapperHtml(l.titre)}</div>
-            <div class="book-author">${echapperHtml(l.auteur || "Auteur non renseigné")}</div>
-            <div class="badge"><span>${echapperHtml(l.cote || l.genre_public || "Livre")}</span></div>
-          </div>
-        </article>
-      `).join("");
-    }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
 
     function ouvrirFiche(index) {
       const l = tousLesLivres[index];
