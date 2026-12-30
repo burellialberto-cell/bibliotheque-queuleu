@@ -769,21 +769,53 @@ function fermerModale() {
     }
 
     async function chargerProfilUtilisateur(user) {
-      utilisateurActuel = user;
-      document.getElementById("btnConnexion").classList.add("hidden");
-      document.getElementById("btnDeconnexion").classList.remove("hidden");
+  utilisateurActuel = user;
+  document.getElementById("btnConnexion").classList.add("hidden");
+  document.getElementById("btnDeconnexion").classList.remove("hidden");
 
-      const { data } = await sb
-        .from("comptes_lecteurs")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+  const { data } = await sb
+    .from("comptes_lecteurs")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-      profilActuel = data || null;
-      if (profilActuel && profilActuel.role_app === "admin") {
-        document.getElementById("btnAdmin").classList.remove("hidden");
-      }
+  profilActuel = data || null;
+
+  if (profilActuel && profilActuel.role_app === "admin") {
+    document.getElementById("btnAdmin").classList.remove("hidden");
+  }
+
+  if (profilActuel && (!profilActuel.prenom || !profilActuel.nom)) {
+    const prenom = prompt("Pour compléter ton profil, indique ton prénom :");
+    if (prenom === null) return;
+
+    const nom = prompt("Indique maintenant ton nom :");
+    if (nom === null) return;
+
+    if (!prenom.trim() || !nom.trim()) {
+      afficherMessage("Le prénom et le nom doivent être renseignés.", "error");
+      return;
     }
+
+    const { data: profilModifie, error } = await sb
+      .from("comptes_lecteurs")
+      .update({
+        prenom: prenom.trim(),
+        nom: nom.trim()
+      })
+      .eq("id", user.id)
+      .select()
+      .single();
+
+    if (error) {
+      afficherMessage("Impossible d'enregistrer ton profil : " + error.message, "error");
+      return;
+    }
+
+    profilActuel = profilModifie;
+    afficherMessage("Ton profil a bien été complété !", "success");
+  }
+}
 
     // =================================================================
     // 5. ADMINISTRATION
