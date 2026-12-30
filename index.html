@@ -406,23 +406,29 @@
       <div class="panel">
         <h2 id="authTitre">Connexion</h2>
         <div class="form-group">
-          <label for="authEmail">Adresse e-mail</label>
-          <input id="authEmail" type="email" placeholder="exemple@domaine.fr" />
-        </div>
-        <div class="form-group">
-          <label for="authPassword">Mot de passe</label>
-          <input id="authPassword" type="password" placeholder="••••••••" />
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
-          <button class="btn-outline" onclick="sInscrire()">Créer mon compte</button>
-        </div>
-        <p style="font-size:0.82rem; color:var(--muted); margin-top:1rem;">
-          Après la création d'un compte, un e-mail de confirmation est envoyé. L'accès complet est ensuite validé manuellement par l'équipe de la bibliothèque.
-        </p>
-      </div>
-    </section>
+  <label for="authPrenom">Prénom</label>
+  <input id="authPrenom" type="text" placeholder="Ton prénom" />
+</div>
+<div class="form-group">
+  <label for="authNom">Nom</label>
+  <input id="authNom" type="text" placeholder="Ton nom" />
+</div>
 
+<div class="form-group">
+  <label for="authEmail">Adresse e-mail</label>
+  <input id="authEmail" type="email" placeholder="exemple@domaine.fr" />
+</div>
+<div class="form-group">
+  <label for="authPassword">Mot de passe</label>
+  <input id="authPassword" type="password" placeholder="••••••••" />
+</div>
+<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+  <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
+  <button class="btn-outline" onclick="sInscrire()">Créer mon compte</button>
+</div>
+<p style="font-size:0.82rem; color:var(--muted); margin-top:1rem;">
+  Après la création d'un compte, un e-mail de confirmation est envoyé. L'accès complet est ensuite validé manuellement par l'équipe de la bibliothèque.
+</p>
     <!-- VUE ADMINISTRATION -->
     <section id="vueAdmin" class="hidden">
       <div class="panel panel-wide">
@@ -721,22 +727,35 @@ function fermerModale() {
       afficherVue("catalogue");
     }
 
-    async function sInscrire() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      if (!email || password.length < 6) {
-        afficherMessage("Indique une adresse e-mail valide et un mot de passe d'au moins 6 caractères.", "error");
-        return;
-      }
+   async function sInscrire() {
+  const prenom = document.getElementById("authPrenom").value.trim();
+  const nom = document.getElementById("authNom").value.trim();
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
 
-      const { error } = await sb.auth.signUp({ email, password });
-      if (error) {
-        afficherMessage("Inscription impossible : " + error.message, "error");
-        return;
-      }
+  if (!prenom || !nom || !email || password.length < 6) {
+    afficherMessage("Renseigne ton prénom, ton nom, une adresse e-mail valide et un mot de passe d'au moins 6 caractères.", "error");
+    return;
+  }
 
-      afficherMessage("Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant la validation par l'équipe.", "success");
+  const { error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        prenom: prenom,
+        nom: nom
+      }
     }
+  });
+
+  if (error) {
+    afficherMessage("Inscription impossible : " + error.message, "error");
+    return;
+  }
+
+  afficherMessage("Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant la validation par l'équipe.", "success");
+}
 
     async function seDeconnecter() {
       await sb.auth.signOut();
