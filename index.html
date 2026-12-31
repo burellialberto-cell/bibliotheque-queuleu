@@ -1056,6 +1056,16 @@ function afficherInscription() {
 
   profilActuel = data || null;
 
+        const { error: erreurConnexion } = await sb
+    .from("comptes_lecteurs")
+    .update({
+      derniere_connexion: new Date().toISOString()
+    })
+    .eq("id", user.id);
+
+  if (erreurConnexion) {
+    console.error("Erreur dernière connexion :", erreurConnexion.message);
+  }
   if (profilActuel && profilActuel.role_app === "admin") {
     document.getElementById("btnAdmin").classList.remove("hidden");
   }
