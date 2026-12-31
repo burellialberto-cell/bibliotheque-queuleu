@@ -1014,15 +1014,16 @@ function afficherInscription() {
   }
 
   const { error } = await sb.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        prenom: prenom,
-        nom: nom
-      }
+  email,
+  password,
+  options: {
+    emailRedirectTo: "https://burellialberto-cell.github.io/bibliotheque-queuleu/",
+    data: {
+      prenom: prenom,
+      nom: nom
     }
-  });
+  }
+});
 
   if (error) {
     afficherMessage("Inscription impossible : " + error.message, "error");
