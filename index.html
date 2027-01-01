@@ -1058,7 +1058,6 @@ async function sInscrire() {
     /[a-z]/.test(password) &&
     /[0-9]/.test(password) &&
     /[^A-Za-z0-9]/.test(password);
-  console.log("Mot de passe conforme :", motDePasseValide);
 
   if (!prenom || !nom || !email) {
     afficherMessage("Renseigne ton prénom, ton nom et ton adresse e-mail.", "error");
