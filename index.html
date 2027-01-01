@@ -470,9 +470,22 @@
   <input id="authEmail" type="email" placeholder="exemple@domaine.fr" />
 </div>
 
+
 <div class="form-group">
   <label for="authPassword">Mot de passe</label>
   <input id="authPassword" type="password" placeholder="••••••••" />
+
+  <div id="exigencesMotDePasse" class="hidden"
+       style="font-size:0.82rem; color:var(--muted); margin-top:0.5rem;">
+    <strong>Votre mot de passe doit contenir :</strong>
+    <ul style="margin:0.3rem 0 0; padding-left:1.2rem;">
+      <li>10 caractères minimum</li>
+      <li>Au moins une majuscule</li>
+      <li>Au moins une minuscule</li>
+      <li>Au moins un chiffre</li>
+      <li>Au moins un caractère spécial</li>
+    </ul>
+  </div>
 </div>
 
 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
