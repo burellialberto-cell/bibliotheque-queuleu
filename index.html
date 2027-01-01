@@ -1150,24 +1150,22 @@ function afficherInscription() {
       }).join("");
     }
 
-    async function changerStatutCompte(id, statut, valide) {
-      const { error } = await sb
-        .from("comptes_lecteurs")
-        .update({
-          statut_compte: statut,
-          compte_valide: valide,
-          date_validation: new Date().toISOString()
-        })
-        .eq("id", id);
+    
+async function changerStatutCompte(id, statut, valide) {
+  const { error } = await sb.rpc("admin_changer_statut_compte", {
+    p_id: id,
+    p_statut: statut,
+    p_valide: valide
+  });
 
-      if (error) {
-        afficherMessage("Erreur lors de la mise à jour : " + error.message, "error");
-        return;
-      }
+  if (error) {
+    afficherMessage("Erreur lors de la mise à jour : " + error.message, "error");
+    return;
+  }
 
-      afficherMessage("Statut mis à jour : " + statut, "success");
-      chargerComptesAdmin();
-    }
+  afficherMessage("Statut mis à jour : " + statut, "success");
+  chargerComptesAdmin();
+}
 
     function echapperHtml(str) {
       return String(str || "")
