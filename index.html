@@ -1031,16 +1031,20 @@ function fermerModale() {
   afficherVue("catalogue");
 }
 
+
 function afficherInscription() {
   const champs = document.getElementById("champsInscription");
+  const exigences = document.getElementById("exigencesMotDePasse");
 
   if (champs.classList.contains("hidden")) {
     champs.classList.remove("hidden");
+    exigences.classList.remove("hidden");
     afficherMessage("Complète les informations pour créer ton compte.", "info");
   } else {
     sInscrire();
   }
 }
+
    async function sInscrire() {
   const prenom = document.getElementById("authPrenom").value.trim();
   const nom = document.getElementById("authNom").value.trim();
