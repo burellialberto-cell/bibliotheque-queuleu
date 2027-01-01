@@ -1045,28 +1045,44 @@ function afficherInscription() {
   }
 }
 
-   async function sInscrire() {
+   
+async function sInscrire() {
   const prenom = document.getElementById("authPrenom").value.trim();
   const nom = document.getElementById("authNom").value.trim();
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
 
-  if (!prenom || !nom || !email || password.length < 6) {
-    afficherMessage("Renseigne ton prénom, ton nom, une adresse e-mail valide et un mot de passe d'au moins 6 caractères.", "error");
+  const motDePasseValide =
+    password.length >= 10 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password);
+
+  if (!prenom || !nom || !email) {
+    afficherMessage("Renseigne ton prénom, ton nom et ton adresse e-mail.", "error");
+    return;
+  }
+
+  if (!motDePasseValide) {
+    afficherMessage(
+      "Mot de passe incorrect : il faut 10 caractères minimum, une majuscule, une minuscule, un chiffre et un caractère spécial.",
+      "error"
+    );
     return;
   }
 
   const { error } = await sb.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: "https://burellialberto-cell.github.io/bibliotheque-queuleu/",
-    data: {
-      prenom: prenom,
-      nom: nom
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://burellialberto-cell.github.io/bibliotheque-queuleu/",
+      data: {
+        prenom: prenom,
+        nom: nom
+      }
     }
-  }
-});
+  });
 
   if (error) {
     afficherMessage("Inscription impossible : " + error.message, "error");
