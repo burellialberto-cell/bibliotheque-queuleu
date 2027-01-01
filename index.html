@@ -600,12 +600,27 @@ let classementActif = false;
 
         debut += tailleLot;
       }
-tousLesLivres = tous;
+// Regrouper les livres par titre et auteur pour l'affichage
+const livresRegroupes = new Map();
+
+tous.forEach(livre => {
+  const cle = [
+    (livre.titre || "").trim().toLowerCase(),
+    (livre.auteur || "").trim().toLowerCase()
+  ].join("|");
+
+  if (!livresRegroupes.has(cle)) {
+    livresRegroupes.set(cle, livre);
+  }
+});
+
+tousLesLivres = Array.from(livresRegroupes.values());
+
 remplirFiltreCotes();
 remplirFiltreAuteurs();
 await chargerNotesLivres();
 filtrerLivres();
-    }
+}
      
 async function chargerNotesLivres() {
   const { data, error } = await sb
